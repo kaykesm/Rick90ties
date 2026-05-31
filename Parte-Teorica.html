@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Parte Teórica · Galeria Rick and Morty · Equipe Kayke</title>
+<style>
+  /* ====================================================================
+     PARTE TEÓRICA — print-ready (A4). Abra no navegador e use
+     "Imprimir > Salvar como PDF". Tudo self-contained (sem dependências).
+     ==================================================================== */
+  @page { size: A4; margin: 15mm 16mm; }
+
+  :root{
+    --ink:#16203a; --muted:#4a5575; --line:#d7deec;
+    --portal:#2f8f3e; --portal-deep:#1f6e2c; --bg-soft:#f3f8f1;
+    --code-bg:#0d1326; --code-ink:#e6f2ff; --accent:#117a2c;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); font-size:10.5pt; line-height:1.5; background:#fff;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact; /* mantém fundos no PDF */
+  }
+
+  /* ---- Cabeçalho ---- */
+  .doc-head{
+    display:flex; align-items:center; gap:14px;
+    border-bottom:3px solid var(--portal);
+    padding-bottom:10px; margin-bottom:14px;
+  }
+  .portal{
+    width:46px; height:46px; border-radius:50%; flex:0 0 auto;
+    background:
+      radial-gradient(circle at 50% 50%, #eafff0 0%, #9ad97f 22%, var(--portal) 48%, var(--portal-deep) 78%, #0c2a12 100%);
+    box-shadow:0 0 0 2px #0c2a12 inset, 0 2px 6px rgba(0,0,0,.25);
+  }
+  .doc-head h1{ font-size:17pt; margin:0 0 2px; letter-spacing:.2px; }
+  .doc-head .sub{ color:var(--muted); font-size:9pt; margin:0; }
+  .meta-grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:4px 18px;
+    background:var(--bg-soft); border:1px solid var(--line);
+    border-radius:8px; padding:8px 12px; margin-bottom:14px; font-size:9pt;
+  }
+  .meta-grid b{ color:var(--accent); }
+
+  h2{
+    font-size:11.5pt; margin:14px 0 5px; color:var(--portal-deep);
+    border-left:4px solid var(--portal); padding-left:8px;
+  }
+  h2 .n{ color:var(--portal); font-weight:800; margin-right:5px; }
+  p{ margin:0 0 7px; text-align:justify; }
+  ul{ margin:0 0 7px; padding-left:18px; }
+  li{ margin-bottom:3px; }
+  code{
+    font-family:"Cascadia Code",Consolas,"Courier New",monospace;
+    background:#eef2fb; color:#9a2c8b; padding:.5px 4px; border-radius:4px; font-size:9pt;
+  }
+  pre{
+    background:var(--code-bg); color:var(--code-ink);
+    border-radius:8px; padding:10px 12px; margin:6px 0 9px; overflow:auto;
+    font-family:"Cascadia Code",Consolas,"Courier New",monospace;
+    font-size:8.2pt; line-height:1.45; white-space:pre-wrap; word-break:break-word;
+  }
+  pre .c{ color:#7fe39a; }   /* comentário */
+  pre .k{ color:#79b8ff; }   /* keyword    */
+  pre .s{ color:#ffd479; }   /* string     */
+  pre .f{ color:#c792ea; }   /* função     */
+  .callout{
+    background:var(--bg-soft); border:1px solid var(--line);
+    border-left:4px solid var(--portal); border-radius:6px;
+    padding:8px 12px; margin:7px 0; font-size:9.3pt;
+  }
+  table{ width:100%; border-collapse:collapse; margin:6px 0 9px; font-size:9pt; }
+  th,td{ border:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top; }
+  th{ background:var(--bg-soft); color:var(--portal-deep); }
+  .foot{
+    margin-top:14px; border-top:1px solid var(--line); padding-top:8px;
+    color:var(--muted); font-size:8.3pt; display:flex; justify-content:space-between;
+  }
+  .avoid-break{ break-inside:avoid; }
+  @media screen{
+    body{ max-width:820px; margin:24px auto; padding:0 20px; box-shadow:0 0 0 1px #eee; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="doc-head">
+    <div class="portal" aria-hidden="true"></div>
+    <div>
+      <h1>Consumo de API e Renderização Dinâmica</h1>
+      <p class="sub">Parte Teórica — Galeria Interdimensional de Rick and Morty</p>
+    </div>
+  </header>
+
+  <div class="meta-grid">
+    <div><b>Instituição:</b> UniFECAF</div>
+    <div><b>Disciplina:</b> Desenvolvimento Web — Front-End</div>
+    <div><b>Equipe:</b> Kayke Sena Moraes</div>
+    <div><b>API escolhida:</b> The Rick and Morty API</div>
+    <div><b>Stack:</b> HTML5 + CSS3 puro + JavaScript (Vanilla)</div>
+    <div><b>Endpoint base:</b> rickandmortyapi.com/api</div>
+  </div>
+
+  <!-- 1 -->
+  <h2><span class="n">1.</span> O que é uma API e o consumo de dados em tempo real</h2>
+  <p>
+    <strong>API</strong> (<em>Application Programming Interface</em>, ou Interface de
+    Programação de Aplicações) é um conjunto de regras e endereços que permite que dois
+    programas conversem entre si. No contexto da web, uma <strong>API REST</strong> expõe
+    seus dados através de <strong>URLs (endpoints)</strong> acessadas pelo protocolo HTTP;
+    ao requisitar uma dessas URLs, o servidor devolve uma resposta — quase sempre no
+    formato <strong>JSON</strong> (<em>JavaScript Object Notation</em>), um texto estruturado
+    em pares <code>chave: valor</code> que o JavaScript converte em objetos nativos.
+  </p>
+  <p>
+    O <strong>consumo de dados em tempo real</strong> acontece porque a página não guarda
+    as informações dentro de si: a cada visita, o navegador faz uma nova requisição à API e
+    recebe o estado <em>atual</em> da base de dados. Assim, se a fonte for atualizada
+    (novos personagens, mudança de status), a página reflete isso na próxima carga, sem que
+    nenhuma linha de HTML precise ser reescrita manualmente. Neste projeto, ao abrir o site,
+    o JavaScript dispara imediatamente uma chamada ao endpoint
+    <code>/api/character</code> e monta a galeria a partir do que recebe naquele instante.
+  </p>
+
+  <!-- 2 -->
+  <h2><span class="n">2.</span> DOM Manipulation e a criação de elementos dinâmicos</h2>
+  <p>
+    O <strong>DOM</strong> (<em>Document Object Model</em>) é a representação do documento
+    HTML como uma <strong>árvore de objetos</strong> que o JavaScript pode ler e modificar
+    em tempo de execução. <strong>Manipular o DOM</strong> significa criar, alterar ou
+    remover esses nós (elementos, textos, atributos) programaticamente — é o que permite
+    que uma página mude <em>depois</em> de carregada, sem recarregar.
+  </p>
+  <p>
+    O requisito central do trabalho é exatamente este: os <strong>cards dos personagens não
+    existem no HTML</strong>. O arquivo <code>index.html</code> entrega apenas um container
+    vazio, e todo o restante é construído por JavaScript a partir dos dados da API:
+  </p>
+  <pre class="avoid-break"><span class="c">&lt;!-- index.html: o grid começa VAZIO; o JS o preenche --&gt;</span>
+&lt;div id=<span class="s">"grid"</span> class=<span class="s">"grid"</span> role=<span class="s">"list"</span>&gt;&lt;/div&gt;</pre>
+  <p>
+    A cada personagem recebido, o código cria um elemento <code>&lt;article&gt;</code>, uma
+    <code>&lt;img&gt;</code>, o título e os metadados, e os insere na árvore. Os valores de
+    texto são gravados com <code>textContent</code> (e não <code>innerHTML</code>), o que
+    evita injeção de código malicioso (<em>XSS</em>) vindo da API.
+  </p>
+
+  <!-- 3 -->
+  <h2><span class="n">3.</span> As funções básicas utilizadas no consumo</h2>
+  <table class="avoid-break">
+    <tr><th>Função / Recurso</th><th>Para que serve neste projeto</th></tr>
+    <tr><td><code>fetch(url)</code></td><td>Dispara a requisição HTTP à API e devolve uma <em>Promise</em> com a resposta.</td></tr>
+    <tr><td><code>async / await</code></td><td>Esperam a Promise resolver de forma legível (alternativa ao <code>.then()</code>).</td></tr>
+    <tr><td><code>response.json()</code></td><td>Converte o corpo JSON da resposta em objeto JavaScript.</td></tr>
+    <tr><td><code>createElement(tag)</code></td><td>Cria um novo nó de elemento (ex.: o <code>&lt;article&gt;</code> do card).</td></tr>
+    <tr><td><code>append() / appendChild()</code></td><td>Inserem os elementos criados dentro do grid (no DOM).</td></tr>
+    <tr><td><code>textContent</code></td><td>Escreve o nome/dados do personagem com segurança.</td></tr>
+    <tr><td><code>addEventListener()</code></td><td>Liga eventos de clique/teclado (abrir modal, buscar, filtrar).</td></tr>
+  </table>
+  <p>O trecho-chave do projeto, simplificado, demonstra fetch + criação de elementos:</p>
+  <pre class="avoid-break"><span class="k">async function</span> <span class="f">fetchCharacters</span>() {
+  <span class="k">const</span> res  = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">"https://rickandmortyapi.com/api/character/?page=1"</span>);
+  <span class="k">const</span> data = <span class="k">await</span> res.<span class="f">json</span>();        <span class="c">// JSON → objeto JS</span>
+  data.results.<span class="f">forEach</span>((char) =&gt; {
+    <span class="k">const</span> card = document.<span class="f">createElement</span>(<span class="s">"article"</span>);   <span class="c">// cria o card</span>
+    <span class="k">const</span> img  = document.<span class="f">createElement</span>(<span class="s">"img"</span>);
+    img.src = char.image;                            <span class="c">// imagem da API</span>
+    <span class="k">const</span> nome = document.<span class="f">createElement</span>(<span class="s">"h3"</span>);
+    nome.textContent = char.name;                    <span class="c">// nome (seguro)</span>
+    card.<span class="f">append</span>(img, nome);                          <span class="c">// monta o card</span>
+    document.<span class="f">getElementById</span>(<span class="s">"grid"</span>).<span class="f">append</span>(card); <span class="c">// insere no DOM</span>
+  });
+}</pre>
+  <div class="callout">
+    <strong>Estados tratados:</strong> enquanto a API responde, são exibidos
+    <em>skeletons</em> (placeholders animados); se a rede falhar, um aviso com botão
+    “Tentar novamente”; e se a busca não retornar nada, um estado de “nenhum resultado”.
+  </div>
+
+  <!-- 4 -->
+  <h2><span class="n">4.</span> Motivo da escolha da API</h2>
+  <p>
+    Escolhemos a <strong>The Rick and Morty API</strong> por quatro motivos práticos:
+  </p>
+  <ul>
+    <li><strong>Tema fiel ao desafio</strong> — Rick and Morty é um desenho de enorme
+      sucesso (Adult Swim), alinhado à proposta de “desenhos dos anos 90/2000”, com uma
+      identidade visual marcante (o portal verde) que rende uma interface temática forte.</li>
+    <li><strong>Totalmente gratuita e sem cadastro</strong> — não exige token nem chave de
+      API, o que simplifica a entrega e a reprodução do projeto.</li>
+    <li><strong>Rica em dados ideais para cards</strong> — cada personagem traz nome,
+      imagem, status (vivo/morto/desconhecido), espécie, origem e localização.</li>
+    <li><strong>Estável e bem documentada</strong>, com suporte a busca e paginação,
+      permitindo recursos avançados (filtro por status, “carregar mais”, modal de detalhes).</li>
+  </ul>
+
+  <!-- 5 -->
+  <h2><span class="n">5.</span> Regras de acesso e documentação da API</h2>
+  <table class="avoid-break">
+    <tr><th>Item</th><th>Detalhe</th></tr>
+    <tr><td>Documentação</td><td>https://rickandmortyapi.com/documentation</td></tr>
+    <tr><td>Autenticação / Token</td><td><strong>Não requer</strong> token nem chave — API pública e aberta.</td></tr>
+    <tr><td>Limite de requisições</td><td>Sem cobrança e sem limite rígido divulgado; a API usa cache (CDN). Recomenda-se uso responsável — por isso o projeto pagina (20 por vez) em vez de baixar tudo de uma vez.</td></tr>
+    <tr><td>Endpoint usado</td><td><code>GET /api/character</code> · parâmetros <code>?page=</code>, <code>?name=</code>, <code>?status=</code></td></tr>
+    <tr><td>Volume de dados</td><td>826 personagens, organizados em 42 páginas de 20 itens.</td></tr>
+  </table>
+  <p>Estrutura da resposta JSON (resumida):</p>
+  <pre class="avoid-break">{
+  <span class="s">"info"</span>: { <span class="s">"count"</span>: 826, <span class="s">"pages"</span>: 42,
+            <span class="s">"next"</span>: <span class="s">"...?page=2"</span>, <span class="s">"prev"</span>: null },
+  <span class="s">"results"</span>: [
+    {
+      <span class="s">"id"</span>: 1, <span class="s">"name"</span>: <span class="s">"Rick Sanchez"</span>,
+      <span class="s">"status"</span>: <span class="s">"Alive"</span>, <span class="s">"species"</span>: <span class="s">"Human"</span>,
+      <span class="s">"origin"</span>:   { <span class="s">"name"</span>: <span class="s">"Earth (C-137)"</span> },
+      <span class="s">"location"</span>: { <span class="s">"name"</span>: <span class="s">"Citadel of Ricks"</span> },
+      <span class="s">"image"</span>: <span class="s">"https://.../avatar/1.jpeg"</span>
+    }
+  ]
+}</pre>
+  <p>
+    O objeto <code>info</code> controla a <strong>paginação</strong> (o campo
+    <code>next</code> alimenta o botão “Carregar mais”), e <code>results</code> é a lista
+    percorrida para gerar os cards. Os campos <code>name</code>, <code>image</code> e
+    <code>status</code> atendem ao mínimo exigido pelo enunciado (nome, imagem e status).
+  </p>
+
+  <div class="foot">
+    <span>UniFECAF · Desenvolvimento Web — Front-End · Equipe Kayke</span>
+    <span>Dados: The Rick and Morty API — Rick and Morty © Adult Swim</span>
+  </div>
+
+</body>
+</html>

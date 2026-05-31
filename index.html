@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0e1a" />
+  <meta name="description"
+    content="Galeria interdimensional de personagens de Rick and Morty. Consumo da API pública rickandmortyapi.com com busca, filtros e paginação. Projeto EQUIPE KAYKE." />
+  <meta name="author" content="EQUIPE KAYKE" />
+
+  <title>Portal C-137 · Galeria Rick and Morty</title>
+
+  <!-- ============================================================
+       GOOGLE FONTS (apenas FONTES — não é framework de CSS)
+       Bangers  -> títulos cartoon, clima Adult Swim
+       Poppins  -> corpo legível
+  ============================================================= -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bangers&family=Poppins:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Pré-conexão com a API para acelerar o primeiro fetch -->
+  <link rel="preconnect" href="https://rickandmortyapi.com" crossorigin />
+
+  <!-- CSS3 PURO (sem Bootstrap/Tailwind/Bulma/Sass) -->
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <!-- Favicon embutido (portal verde) — evita 404 e mantém o tema -->
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23eafff0'/%3E%3Cstop offset='.5' stop-color='%2397ce4c'/%3E%3Cstop offset='1' stop-color='%23234d1f'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%230b0e1a'/%3E%3C/svg%3E" />
+</head>
+
+<body>
+  <!-- Link de pulo para acessibilidade (navegação por teclado) -->
+  <a class="skip-link" href="#galeria">Pular para a galeria</a>
+
+  <!-- Barra de progresso de scroll (animação scroll-driven em CSS puro) -->
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Fundo espacial com estrelas (decorativo, gerado em CSS) -->
+  <div class="stars" aria-hidden="true"></div>
+  <div class="stars stars--2" aria-hidden="true"></div>
+
+  <!-- ===================== HEADER STICKY (glass + blur) ===================== -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="#top" aria-label="Portal C-137 — início">
+        <!-- Portal animado em miniatura (conic-gradient girando) -->
+        <span class="brand__portal" aria-hidden="true"></span>
+        <span class="brand__text">
+          <strong>PORTAL&nbsp;C-137</strong>
+          <small>Galeria interdimensional</small>
+        </span>
+      </a>
+
+      <p class="brand__crew" aria-label="Equipe responsável">EQUIPE&nbsp;KAYKE</p>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===================== HERO TEMÁTICO ===================== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <!-- Portal grande animado (motivo central de Rick and Morty) -->
+      <div class="hero__portal" aria-hidden="true">
+        <span class="hero__portal-ring"></span>
+        <span class="hero__portal-ring hero__portal-ring--2"></span>
+        <span class="hero__portal-core"></span>
+      </div>
+
+      <div class="hero__content">
+        <p class="hero__eyebrow">Wubba Lubba Dub Dub!</p>
+        <h1 id="hero-title" class="hero__title">Galeria de Personagens</h1>
+        <p class="hero__subtitle">
+          Atravesse o portal e explore criaturas de infinitas dimensões.
+          Dados em tempo real da <span class="hero__api">Rick&nbsp;and&nbsp;Morty&nbsp;API</span>.
+        </p>
+
+        <!-- Painel de estatísticas (preenchido via JS após o fetch) -->
+        <dl class="hero__stats" id="stats" aria-live="polite">
+          <div class="hero__stat">
+            <dt>Personagens</dt>
+            <dd id="stat-total">—</dd>
+          </div>
+          <div class="hero__stat">
+            <dt>Carregados</dt>
+            <dd id="stat-loaded">—</dd>
+          </div>
+          <div class="hero__stat">
+            <dt>Dimensões</dt>
+            <dd id="stat-pages">—</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===================== CONTROLES (busca + filtro) ===================== -->
+    <section class="controls" aria-label="Buscar e filtrar personagens">
+      <div class="controls__inner glass">
+        <!-- BUSCA por nome (?name=) — com debounce no JS -->
+        <div class="search">
+          <span class="search__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
+              stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.5" y2="16.5" />
+            </svg>
+          </span>
+          <input id="search" class="search__input" type="search"
+            placeholder="Buscar personagem (ex.: Rick, Morty, Summer…)"
+            autocomplete="off" aria-label="Buscar personagem por nome" />
+          <button id="search-clear" class="search__clear" type="button"
+            aria-label="Limpar busca" hidden>&times;</button>
+        </div>
+
+        <!-- FILTRO por status — botões segmentados, acessíveis por teclado -->
+        <div class="filters" role="group" aria-label="Filtrar por status">
+          <button class="chip is-active" type="button" data-status=""
+            aria-pressed="true">Todos</button>
+          <button class="chip chip--alive" type="button" data-status="alive"
+            aria-pressed="false">
+            <span class="chip__dot"></span>Vivos
+          </button>
+          <button class="chip chip--dead" type="button" data-status="dead"
+            aria-pressed="false">
+            <span class="chip__dot"></span>Mortos
+          </button>
+          <button class="chip chip--unknown" type="button" data-status="unknown"
+            aria-pressed="false">
+            <span class="chip__dot"></span>Desconhecido
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== GALERIA (CARDS DINÂMICOS) ===================== -->
+    <!-- O HTML traz apenas o CONTAINER VAZIO. O JS cria os cards. -->
+    <section id="galeria" class="gallery" aria-labelledby="gallery-heading"
+      aria-busy="false">
+      <h2 id="gallery-heading" class="visually-hidden">Lista de personagens</h2>
+
+      <!-- Região viva: anuncia mudanças (resultados, contagem) a leitores de tela -->
+      <p id="result-status" class="result-status" role="status" aria-live="polite"></p>
+
+      <!-- Grid alvo: aqui o app.js injeta cards e skeletons -->
+      <div id="grid" class="grid" role="list"></div>
+
+      <!-- ESTADO DE ERRO (oculto por padrão; controlado pelo JS) -->
+      <div id="error" class="state state--error" role="alert" hidden>
+        <div class="state__emoji" aria-hidden="true">🛸</div>
+        <h3 class="state__title">Falha interdimensional</h3>
+        <p class="state__text" id="error-text">
+          Não foi possível contatar o portal. Verifique sua conexão e tente de novo.
+        </p>
+        <button id="retry" class="btn btn--portal" type="button">Tentar novamente</button>
+      </div>
+
+      <!-- ESTADO VAZIO (nenhum resultado) -->
+      <div id="empty" class="state state--empty" role="status" hidden>
+        <div class="state__emoji" aria-hidden="true">👽</div>
+        <h3 class="state__title">Nada nesta dimensão</h3>
+        <p class="state__text">Nenhum personagem corresponde à sua busca. Tente outro nome ou filtro.</p>
+        <button id="reset" class="btn btn--ghost" type="button">Limpar filtros</button>
+      </div>
+    </section>
+
+    <!-- ===================== PAGINAÇÃO ("Carregar mais") ===================== -->
+    <div class="loadmore">
+      <button id="load-more" class="btn btn--portal" type="button" hidden>
+        <span class="btn__label">Carregar mais</span>
+        <span class="btn__spinner" aria-hidden="true"></span>
+      </button>
+      <p id="end-note" class="loadmore__end" hidden>Você chegou ao fim do multiverso.</p>
+    </div>
+  </main>
+
+  <!-- ===================== FOOTER (crédito da API) ===================== -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p class="site-footer__brand">
+        <span class="brand__portal brand__portal--sm" aria-hidden="true"></span>
+        PORTAL&nbsp;C-137 — <strong>EQUIPE&nbsp;KAYKE</strong>
+      </p>
+      <p class="site-footer__credit">
+        Dados fornecidos pela
+        <a href="https://rickandmortyapi.com" target="_blank" rel="noopener noreferrer">
+          Rick&nbsp;and&nbsp;Morty&nbsp;API</a>.
+        Rick and Morty © Adult Swim. Projeto acadêmico sem fins lucrativos.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ===================== MODAL DE DETALHES (diferencial) ===================== -->
+  <!-- Estrutura fixa; o conteúdo é preenchido via JS ao clicar num card. -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true"
+    aria-labelledby="modal-name" hidden>
+    <div class="modal__backdrop" data-close></div>
+
+    <div class="modal__dialog glass" role="document">
+      <button class="modal__close" type="button" data-close aria-label="Fechar detalhes">&times;</button>
+
+      <div class="modal__media">
+        <img id="modal-img" class="modal__img" src="" alt="" />
+        <span id="modal-status" class="badge"><span class="badge__dot"></span><span class="badge__label"></span></span>
+      </div>
+
+      <div class="modal__body">
+        <h3 id="modal-name" class="modal__name"></h3>
+        <p id="modal-species" class="modal__species"></p>
+
+        <dl class="modal__grid">
+          <div><dt>Gênero</dt><dd id="modal-gender"></dd></div>
+          <div><dt>Origem</dt><dd id="modal-origin"></dd></div>
+          <div><dt>Localização</dt><dd id="modal-location"></dd></div>
+          <div><dt>Episódios</dt><dd id="modal-episodes"></dd></div>
+          <div><dt>Tipo</dt><dd id="modal-type"></dd></div>
+          <div><dt>ID</dt><dd id="modal-id"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- VANILLA JS PURO (sem axios/jQuery). defer = roda após o parse do HTML.
+       (Sem type=module para funcionar também ao abrir o index.html via file://) -->
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
